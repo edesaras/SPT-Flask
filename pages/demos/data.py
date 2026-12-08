@@ -223,17 +223,6 @@ DEMOS = {
             },
             ],
     },
-    "Image and Video Compression": {
-        "Lecture": [
-            {
-                "slug": "image-frequency-transforms",
-                "title": "2D DFT and block-based DCT",
-                "title_desc": "Image Frequency Transforms",
-                "desc": "Explore image spectra, energy compactness, noise, blur and DCT coefficient selection.",
-                "endpoint": "image_frequency_transforms.page",
-            },
-        ],
-    },
     # "Image and Video Compression": {
     #     "Lecture": [
     #         {

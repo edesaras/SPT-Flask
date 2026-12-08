@@ -28,7 +28,20 @@
 .ift-grid figure, .ift-mask-panel { margin: 0; min-width: 0; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .ift-grid figcaption, .ift-mask-panel figcaption { font-size: .95rem; font-weight: 600; margin-bottom: 8px; }
 .ift-grid img { display: block; width: 100%; max-height: clamp(270px, 36vh, 480px); aspect-ratio: 1; object-fit: contain; border-radius: 5px; }
-#ift-mask { display: block; width: 100%; max-width: 250px; height: auto; aspect-ratio: 1; cursor: crosshair; image-rendering: pixelated; border-radius: 4px; }
+#ift-mask { display: block; width: 100%; max-width: 280px; height: auto; aspect-ratio: 1; cursor: crosshair; }
+#ift-enlarge-mask { margin-top: 8px; width: 100%; max-width: 280px; }
+#ift-mask-editor { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100dvh - 32px); width: min(900px, calc(100vw - 32px)); max-width: none; box-sizing: border-box; padding: 20px; border: 1px solid #aeb8c2; border-radius: 12px; color: #18212b; background: #fff; }
+body.dark-mode #ift-mask-editor { color: #f1f5f9; background: #27303b; border-color: #536171; }
+#ift-mask-editor::backdrop { background: rgba(0,0,0,.55); }
+.ift-editor-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ift-editor-header h2 { margin: 0; font-size: 1.2rem; }
+#ift-mask-editor p { margin: 10px 0 16px; font-size: .9rem; }
+.ift-editor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.ift-editor-grid figure { margin: 0; text-align: center; min-width: 0; }
+.ift-editor-grid figcaption { margin-bottom: 8px; font-weight: 600; }
+.ift-editor-grid canvas { display: block; width: min(100%, max(120px, calc(100dvh - 200px))); height: auto; aspect-ratio: 1; margin: auto; cursor: crosshair; }
+#ift-editor-selection { display: block; margin-top: 12px; text-align: center; font-size: .9rem; }
+@media (max-width: 600px) and (min-height: 600px) { .ift-editor-grid { grid-template-columns: 1fr; gap: 10px; } .ift-editor-grid canvas { width: min(100%, calc((100dvh - 240px) / 2)); } }
 #ift-frequency-energy { image-rendering: pixelated; }
 #ift-selection { font-size: .8rem; margin-top: 6px; }
 .ift-energy-panel { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--demo-card-border, rgba(128,128,128,.35)); }
@@ -43,3 +56,12 @@
 .ift-theory p { margin: 14px 0 4px; line-height: 1.7; overflow-x: auto; }
 @media (max-width: 900px) { .image-transforms .ift-workspace { grid-template-columns: 1fr; } .ift-workspace > .ift-controls { position: static; } .ift-grid img { max-height: 440px; } }
 @media (max-width: 560px) { .image-transforms .ift-workspace, .image-transforms .ift-theory { padding: 12px; } .ift-grid { gap: 10px; } .ift-grid figcaption { font-size: .85rem; } .ift-grid img { max-height: none; } .ift-theory details { padding: 12px; } }
+
+/* Keep the overlay in the same object-fit coordinate system as the image. */
+.ift-image-frame { position: relative; width: 100%; }
+#ift-spectrum-overlay, #ift-reconstruction-overlay { position: absolute; left: 0; top: 0; display: block; visibility: hidden; overflow: visible; pointer-events: none; z-index: 1; filter: drop-shadow(0 0 1px #111); }
+#ift-energy { cursor: crosshair; }
+.ift-hover-preview { position: fixed; z-index: 10000; display: block; width: min(160px, 40vw, 40vh); height: auto; image-rendering: pixelated; pointer-events: none; border: 2px solid #fff; border-radius: 4px; box-shadow: 0 4px 18px rgba(0,0,0,.45); }
+.ift-hover-preview[hidden] { display: none !important; }
+
+#ift-coefficients { cursor: crosshair; }

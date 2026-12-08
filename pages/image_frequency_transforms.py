@@ -13,6 +13,7 @@ from scipy.ndimage import gaussian_filter
 image_frequency_transforms_bp = Blueprint("image_frequency_transforms", __name__)
 IMAGES = {"peppers": "peppers.tiff", "pirate": "pirate.tiff"}
 BLOCK_SIZES = (4, 8, 16, 32, 64, 128)
+BLOCK_SELECTION_THRESHOLD = 0.10
 
 
 def load_image(name):
@@ -82,22 +83,42 @@ def block_dct(
     return coefficients, reconstruction
 
 
+def significant_coefficients(coefficients: np.ndarray) -> np.ndarray:
+    """Keep DC and AC coefficients at least 10% of each block's AC peak."""
+    magnitude = np.abs(coefficients)
+    dc = magnitude[..., :1, :1].copy()
+    magnitude[..., 0, 0] = 0
+    peak = magnitude.max(axis=(-2, -1), keepdims=True)
+    # Suppress floating-point residuals in otherwise constant blocks.
+    tolerance = 64 * np.finfo(magnitude.dtype).eps * np.maximum(1.0, dc)
+    selected = (magnitude > tolerance) & (magnitude >= BLOCK_SELECTION_THRESHOLD * peak)
+    selected[..., 0, 0] = True
+    return selected
+
+
 def dct_views(image: np.ndarray, size: int, mask: np.ndarray) -> dict:
     coefficients, reconstructed = block_dct(image, size, mask)
     by_frequency = np.sum(coefficients ** 2, axis=(0, 1))
     total = by_frequency.sum()
     tiled = coefficients.transpose(0, 2, 1, 3).reshape(
         coefficients.shape[0] * size, coefficients.shape[1] * size)
+    # Pack one bit per coefficient, in block-major order, for local block selection.
+    selection_bits = np.packbits(significant_coefficients(coefficients)).tobytes()
+    # Measure quality on the same 8-bit reconstruction shown in the browser.
+    displayed = np.rint(np.clip(reconstructed, 0, 255))
+    mse = float(np.mean((image - displayed) ** 2))
+    psnr = float(10 * np.log10(255 ** 2 / mse)) if mse else None
     return {"original": png(image), "coefficients": png(magnitude_image(tiled)),
             "frequency_energy": png(magnitude_image(np.sqrt(by_frequency))),
             "reconstruction": png(reconstructed),
             "retained_energy": float(by_frequency[mask].sum() / total) if total else 0.0,
-            "mse": float(np.mean((image - reconstructed) ** 2))}
+            "psnr": psnr,
+            "block_selection": base64.b64encode(selection_bits).decode("ascii")}
 
 
 @image_frequency_transforms_bp.route("/", methods=["GET"])
 def page():
-    return render_template("demos/image_frequency_transforms.html", block_sizes=BLOCK_SIZES,
+    return render_template("image_frequency_transforms.html", block_sizes=BLOCK_SIZES,
                            page_title="Image Frequency Transforms")
 
 
